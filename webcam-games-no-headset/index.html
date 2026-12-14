@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A VR-style climbing game that needs only your webcam. Should I make more?</title>
+<meta name="description" content="Skyshove: push the ground and pillars with your bare hands to climb a spiral of sky islands. MediaPipe hand tracking in the browser, measured at 28-34 ms from camera frame to screen. Play it now, then tell me which game to build next.">
+<meta property="og:title" content="A VR-style climbing game that needs only your webcam. Should I make more?">
+<meta property="og:description" content="Skyshove: push the ground and pillars with your bare hands to climb a spiral of sky islands. MediaPipe hand tracking in the browser, measured at 28-34 ms from camera frame to screen. Play it now, then tell me which game to build next.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://denzil10.github.io/blog/webcam-games-no-headset/">
+<meta property="og:image" content="https://denzil10.github.io/blog/webcam-games-no-headset/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A VR-style climbing game that needs only your webcam. Should I make more?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://denzil10.github.io/blog/webcam-games-no-headset/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "A VR-style climbing game that needs only your webcam. Should I make more?", "description": "Skyshove: push the ground and pillars with your bare hands to climb a spiral of sky islands. MediaPipe hand tracking in the browser, measured at 28-34 ms from camera frame to screen. Play it now, then tell me which game to build next.", "url": "https://denzil10.github.io/blog/webcam-games-no-headset/", "mainEntityOfPage": "https://denzil10.github.io/blog/webcam-games-no-headset/", "datePublished": "2026-12-14", "image": "https://denzil10.github.io/blog/webcam-games-no-headset/og.png", "author": {"@type": "Person", "name": "Denzil Nelson", "url": "https://denzil10.github.io/"}}</script>
+<link rel="alternate" type="application/rss+xml" title="Denzil Nelson: writing" href="https://denzil10.github.io/blog/feed.xml">
+<style>
+:root {
+  --bg: #fcfcfb; --panel: #f3f2ee; --line: #dddcd6; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #7a7973; --accent: #2a78d6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1a1a19; --panel: #232322; --line: #383835; --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8e8d85; --accent: #6da7ec; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 ui-sans-serif, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 40px 22px 80px; }
+nav { display: flex; gap: 18px; font-size: 14px; margin-bottom: 44px; }
+nav a { color: var(--ink-2); text-decoration: none; }
+nav a:first-child { color: var(--ink); font-weight: 600; margin-right: auto; }
+a { color: var(--accent); }
+h1 { font-size: clamp(28px, 4.6vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; }
+h2 { font-size: 22px; margin: 44px 0 8px; letter-spacing: -0.01em; }
+.meta { color: var(--ink-3); font: 13px ui-monospace, Menlo, monospace; }
+article .meta { margin: 0 0 16px; }
+.lede { color: var(--ink-2); font-size: 18px; margin: 0 0 30px; }
+code { font: .88em ui-monospace, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 18px 0; display: block; overflow-x: auto; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 18px 0; padding: 2px 16px; border-left: 3px solid var(--line); color: var(--ink-2); }
+.posts { list-style: none; padding: 0; margin: 0; }
+.posts li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.posts a { font-size: 20px; font-weight: 600; text-decoration: none; color: var(--ink); }
+.posts a:hover { color: var(--accent); }
+.posts p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
+figure.dia { margin: 26px 0 8px; overflow-x: auto; }
+figure.dia svg { width: 100%; min-width: 600px; height: auto; display: block; }
+.dia text { fill: var(--ink); font: 600 13px ui-sans-serif, -apple-system, sans-serif; }
+.dia text.s { fill: var(--ink-2); font-weight: 400; font-size: 12px; }
+.dia text.w { fill: #fff; font-weight: 600; font-size: 12px; }
+.dia .box { fill: var(--panel); stroke: var(--line); }
+.dia .model { stroke: #2a78d6; stroke-width: 2; }
+.dia .gate { stroke: #c4501f; stroke-width: 2; }
+.dia .ln { stroke: var(--ink-3); stroke-width: 1.5; fill: none; }
+.dia .dash { stroke-dasharray: 4 4; }
+.dia .head { fill: var(--ink-3); }
+footer { margin-top: 60px; color: var(--ink-3); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="https://denzil10.github.io/">Denzil Nelson</a><a href="https://denzil10.github.io/blog/">Writing</a><a href="https://denzil10.github.io/agent-fleet/">Agent fleet</a><a href="https://denzil10.github.io/blog/feed.xml">RSS</a></nav>
+<article><h1>A VR-style climbing game that needs only your webcam. Should I make more?</h1><p class="meta">2026-12-14</p><p class="lede">Skyshove: push the ground and pillars with your bare hands to climb a spiral of sky islands. MediaPipe hand tracking in the browser, measured at 28-34 ms from camera frame to screen. Play it now, then tell me which game to build next.</p><p>One of the most popular ideas in VR is also the least VR thing there is: you move by pushing the world with your hands. Gorilla Tag made a whole genre of it, and none of it needs legs, a controller or a room. It needs two hand positions.</p>
+<p>A laptop webcam can give you two hand positions. So I built <a href="https://denzil10.github.io/lab/skyshove/">Skyshove</a>, and you can <a href="https://denzil10.github.io/lab/skyshove/play/">play it now</a> in a desktop browser. Allow the camera, sit back so both hands are in view, and your hands become two gloves in a floating world. Press a glove down on a platform and you launch. Keep a hand low and pull it toward your chest and you fly forward. Swing a hand sideways into a yellow pillar and you kick off it. Five sparks, one crown, a timer.</p>
+<video src="https://denzil10.github.io/lab/skyshove/demo.mp4" poster="https://denzil10.github.io/lab/skyshove/poster.jpg" controls muted playsinline loop style="width:100%"></video>
+
+<p><em>Recorded headless with a synthetic camera clip: the tutorial passes each step on the tracked motion. The stock photo is blurred; the cyan and orange outlines are the tracked hands.</em></p>
+<h2>How it works</h2>
+<p>The webcam frame goes to Google's MediaPipe Hand Landmarker, running on the GPU inside the browser. It returns 21 points per hand. I keep two numbers from each hand: where the palm is, and how big it looks. The size is the trick the whole game rests on: a hand that looks bigger is closer to the screen, so palm size stands in for depth. That's noisy, and it's enough.</p>
+<p>Those two palms become two spheres in the game world, smoothed over 30 ms so the 30 Hz camera doesn't make them stutter at 60 frames a second. When a sphere touches a surface and moves into it or along it, the body gets a push the opposite way. That's the entire control scheme. There's no gesture recognition and no "jump" pose to learn, which is why a first-time player gets it in seconds (I think; more on that below).</p>
+<h2>What I measured</h2>
+<p>On an M-series Mac, headless Chrome, fed a synthetic camera clip (a stock hands photo panned through push, sweep and swing motions), with MediaPipe loaded from its CDN exactly as the live page loads it:</p>
+<ul>
+<li>52-59 frames a second.</li>
+<li>Hand tracking at 20-30 Hz, about 25 ms per inference on the GPU.</li>
+<li>Camera frame to rendered frame: p50 28-34 ms, p95 36-43 ms.</li>
+</ul>
+<p>That last number leaves out the webcam's own sensor and USB delay, which is typically another 40-80 ms. And the honest gap: it has been tested on that synthetic feed and by me, not by a room of strangers. If it feels laggy or the pushes don't register for you, I want to know.</p>
+<h2>Why this, and not a VR headset game</h2>
+<p>Most people own a laptop with a camera, and almost nobody owns a headset. A game that opens from a link works in a classroom, at a party, in a physio clinic, on a borrowed computer. The same tracking could count reps, score a stretch or make a kid's exercise routine into a race. I keep finding more uses than games.</p>
+<h2>Should I make more?</h2>
+<p>Here is what I'd build next, and I want you to pick:</p>
+<ul>
+<li><strong>Air drums</strong>: hit the table and the cymbals in the air (latency matters most here, so it gets a test before it gets art).</li>
+<li><strong>Elemental duel</strong>: throw shapes with your hands at a friend on the same screen.</li>
+<li><strong>Stretch break</strong>: a two-minute routine that only moves on when you actually did the stretch.</li>
+</ul>
+<p>Tell me in <a href="https://denzil10.github.io/lab/skyshove/">the box on the game's page</a> or reply on X with the one you'd play, or the exercise you'd turn into a game. The most-asked one gets built next, in public.</p>
+<p>— <a href="https://denzil10.github.io/">Denzil Nelson</a></p></article>
+<footer><a href="https://denzil10.github.io/">Denzil Nelson</a>, AI engineer. I build unattended agent systems and write up what breaks.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My phone is my Mac&#x27;s trackpad, gamepad and remote, with gamepad presses landing in about 10 ms. Should I open-source it?</title>
+<meta name="description" content="For most of December I ran my Mac from the sofa with one phone screen: trackpad, an Xbox-style gamepad that browser games accept as real, media control for any tab, windows and AI sessions. Two bugs taught me more than the build. Want the code?">
+<meta property="og:title" content="My phone is my Mac&#x27;s trackpad, gamepad and remote, with gamepad presses landing in about 10 ms. Should I open-source it?">
+<meta property="og:description" content="For most of December I ran my Mac from the sofa with one phone screen: trackpad, an Xbox-style gamepad that browser games accept as real, media control for any tab, windows and AI sessions. Two bugs taught me more than the build. Want the code?">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://denzil10.github.io/blog/phone-runs-my-mac/">
+<meta property="og:image" content="https://denzil10.github.io/blog/phone-runs-my-mac/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My phone is my Mac&#x27;s trackpad, gamepad and remote, with gamepad presses landing in about 10 ms. Should I open-source it?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://denzil10.github.io/blog/phone-runs-my-mac/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "My phone is my Mac's trackpad, gamepad and remote, with gamepad presses landing in about 10 ms. Should I open-source it?", "description": "For most of December I ran my Mac from the sofa with one phone screen: trackpad, an Xbox-style gamepad that browser games accept as real, media control for any tab, windows and AI sessions. Two bugs taught me more than the build. Want the code?", "url": "https://denzil10.github.io/blog/phone-runs-my-mac/", "mainEntityOfPage": "https://denzil10.github.io/blog/phone-runs-my-mac/", "datePublished": "2026-12-14", "image": "https://denzil10.github.io/blog/phone-runs-my-mac/og.png", "author": {"@type": "Person", "name": "Denzil Nelson", "url": "https://denzil10.github.io/"}}</script>
+<link rel="alternate" type="application/rss+xml" title="Denzil Nelson: writing" href="https://denzil10.github.io/blog/feed.xml">
+<style>
+:root {
+  --bg: #fcfcfb; --panel: #f3f2ee; --line: #dddcd6; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #7a7973; --accent: #2a78d6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1a1a19; --panel: #232322; --line: #383835; --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8e8d85; --accent: #6da7ec; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 ui-sans-serif, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 40px 22px 80px; }
+nav { display: flex; gap: 18px; font-size: 14px; margin-bottom: 44px; }
+nav a { color: var(--ink-2); text-decoration: none; }
+nav a:first-child { color: var(--ink); font-weight: 600; margin-right: auto; }
+a { color: var(--accent); }
+h1 { font-size: clamp(28px, 4.6vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; }
+h2 { font-size: 22px; margin: 44px 0 8px; letter-spacing: -0.01em; }
+.meta { color: var(--ink-3); font: 13px ui-monospace, Menlo, monospace; }
+article .meta { margin: 0 0 16px; }
+.lede { color: var(--ink-2); font-size: 18px; margin: 0 0 30px; }
+code { font: .88em ui-monospace, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 18px 0; display: block; overflow-x: auto; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 18px 0; padding: 2px 16px; border-left: 3px solid var(--line); color: var(--ink-2); }
+.posts { list-style: none; padding: 0; margin: 0; }
+.posts li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.posts a { font-size: 20px; font-weight: 600; text-decoration: none; color: var(--ink); }
+.posts a:hover { color: var(--accent); }
+.posts p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
+figure.dia { margin: 26px 0 8px; overflow-x: auto; }
+figure.dia svg { width: 100%; min-width: 600px; height: auto; display: block; }
+.dia text { fill: var(--ink); font: 600 13px ui-sans-serif, -apple-system, sans-serif; }
+.dia text.s { fill: var(--ink-2); font-weight: 400; font-size: 12px; }
+.dia text.w { fill: #fff; font-weight: 600; font-size: 12px; }
+.dia .box { fill: var(--panel); stroke: var(--line); }
+.dia .model { stroke: #2a78d6; stroke-width: 2; }
+.dia .gate { stroke: #c4501f; stroke-width: 2; }
+.dia .ln { stroke: var(--ink-3); stroke-width: 1.5; fill: none; }
+.dia .dash { stroke-dasharray: 4 4; }
+.dia .head { fill: var(--ink-3); }
+footer { margin-top: 60px; color: var(--ink-3); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="https://denzil10.github.io/">Denzil Nelson</a><a href="https://denzil10.github.io/blog/">Writing</a><a href="https://denzil10.github.io/agent-fleet/">Agent fleet</a><a href="https://denzil10.github.io/blog/feed.xml">RSS</a></nav>
+<article><h1>My phone is my Mac&#x27;s trackpad, gamepad and remote, with gamepad presses landing in about 10 ms. Should I open-source it?</h1><p class="meta">2026-12-14</p><p class="lede">For most of December I ran my Mac from the sofa with one phone screen: trackpad, an Xbox-style gamepad that browser games accept as real, media control for any tab, windows and AI sessions. Two bugs taught me more than the build. Want the code?</p><p>For a day, tapping play on Netflix from my phone opened YouTube Music instead. Every time. The Mac was happy, the phone was happy, the logs said "opened ok". It took a while to find out that macOS had quietly been answering for the wrong Chrome.</p>
+<p>Some context. For most of December I ran my Mac from the sofa with no keyboard and no mouse, just my phone. Remote-desktop apps exist, but squinting at a shrunken Mac screen on a phone is miserable. What I wanted was the opposite: a phone screen made for thumbs, where each thing I actually do on the Mac is one tap. So I built <a href="https://denzil10.github.io/lab/deck/">the Deck</a>.</p>
+<h2>What one screen does</h2>
+<ul>
+<li><strong>Trackpad</strong>: the free space on the phone is a touchpad. Tap to click, two fingers to scroll.</li>
+<li><strong>Gamepad</strong>: a landscape Xbox-layout controller. Browser games and cloud gaming sites see a real standard controller.</li>
+<li><strong>Now playing</strong>: play, pause, seek and skip whatever is playing in any browser tab, without focusing it or pressing a key.</li>
+<li><strong>Windows and sessions</strong>: fullscreen, move to the other screen, close, and jump to any running AI coding session, then dictate into it.</li>
+</ul>
+<p>The phone talks to a small server on the Mac (I call it the door) that runs inside Hammerspoon, the Lua automation tool for macOS, and checks a token on every message. The phone reads the Mac's whole state (windows, tabs, media, sessions) in one request that answers in 0.20-0.30 s, so the screen never lies about what a tap will hit.</p>
+<h2>The gamepad trick</h2>
+<p>Browser games read controllers through the Gamepad API, <code>navigator.getGamepads()</code>. My phone is not a controller. So the phone sends one small frame per stick move over a WebSocket to the door; the door passes it to a localhost socket; a Chrome extension's worker hands it to a script running in the game page, and that script makes <code>getGamepads()</code> return one standard Xbox controller. The game never knows.</p>
+<p>Measured from the door to the page: p50 2 ms, p95 3 ms. Wi-Fi from phone to Mac averaged 8 ms round trip, so a press usually lands in about 10 ms. If no frame arrives for 350 ms, or the relay disappears, every button is released, so a dropped connection never leaves a car accelerating into a wall.</p>
+<h2>The two bugs</h2>
+<p><strong>The wrong Chrome.</strong> Every browser script addressed Chrome by its process id through JavaScript for Automation. That looks like it targets one process. It doesn't. That day a second Chrome instance was running, a kiosk window for another tool, and macOS answered for whichever Chrome had started first. The kiosk had no media, so the Deck concluded nothing was playing and fell back to YouTube Music, exactly as designed. The fix was to go through ScriptingBridge's <code>applicationWithProcessIdentifier</code>, which really does pin the process, and to count an empty reply as "no media" only when Chrome actually answered.</p>
+<p><strong>The 371 ms stall.</strong> Hammerspoon runs on one thread. The phone polled for state every 6 seconds, and that poll ran a 190 ms AppleScript on that thread. Any trackpad move that arrived meanwhile waited behind it; the worst I measured was 371 ms, which you feel as the pointer freezing. Now the poll returns a cached now-playing line at once and refreshes it in the background. Worst case went to 33-57 ms, and the state read from 271 ms to 32-46 ms.</p>
+<p>Neither bug was clever. Both were the kind you only find by measuring the thing you assumed was instant.</p>
+<h2>Should I open-source it?</h2>
+<p>Right now the phone side lives inside my own Android launcher, and the Mac side is tied to my setup. Untangling it into something you can install is real work, so I want to know it's wanted first. If you'd use it, tell me what you'd control with it: a media Mac on the TV, a kiosk, a classroom screen, cloud games from the sofa. Use <a href="https://denzil10.github.io/lab/deck/">the box on its page</a> or reply on X. If enough people ask, I'll split it out and publish it.</p>
+<p>Next: what keeps my AI sessions working while I'm away from the Mac entirely.</p>
+<p>— <a href="https://denzil10.github.io/">Denzil Nelson</a></p></article>
+<footer><a href="https://denzil10.github.io/">Denzil Nelson</a>, AI engineer. I build unattended agent systems and write up what breaks.</footer>
+</main>
+</body>
+</html>
