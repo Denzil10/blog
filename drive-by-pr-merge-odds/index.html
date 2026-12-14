@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Most AI repos merge under a quarter of drive-by PRs. Check the number before you send one.</title>
+<meta name="description" content="Three PRs from my agents, none merged; one was closed in a sentence: &#x27;Please read issue descriptions.&#x27; So I counted every PR opened in 13 AI and eval repos over 30 days. Nine merged under a quarter of the drive-by PRs they got; three merged over half. The script is at the end.">
+<meta property="og:title" content="Most AI repos merge under a quarter of drive-by PRs. Check the number before you send one.">
+<meta property="og:description" content="Three PRs from my agents, none merged; one was closed in a sentence: &#x27;Please read issue descriptions.&#x27; So I counted every PR opened in 13 AI and eval repos over 30 days. Nine merged under a quarter of the drive-by PRs they got; three merged over half. The script is at the end.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://denzil10.github.io/blog/drive-by-pr-merge-odds/">
+<meta property="og:image" content="https://denzil10.github.io/blog/drive-by-pr-merge-odds/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Most AI repos merge under a quarter of drive-by PRs. Check the number before you send one.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://denzil10.github.io/blog/drive-by-pr-merge-odds/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Most AI repos merge under a quarter of drive-by PRs. Check the number before you send one.", "description": "Three PRs from my agents, none merged; one was closed in a sentence: 'Please read issue descriptions.' So I counted every PR opened in 13 AI and eval repos over 30 days. Nine merged under a quarter of the drive-by PRs they got; three merged over half. The script is at the end.", "url": "https://denzil10.github.io/blog/drive-by-pr-merge-odds/", "mainEntityOfPage": "https://denzil10.github.io/blog/drive-by-pr-merge-odds/", "datePublished": "2026-12-14", "image": "https://denzil10.github.io/blog/drive-by-pr-merge-odds/og.png", "author": {"@type": "Person", "name": "Denzil Nelson", "url": "https://denzil10.github.io/"}}</script>
+<link rel="alternate" type="application/rss+xml" title="Denzil Nelson: writing" href="https://denzil10.github.io/blog/feed.xml">
+<style>
+:root {
+  --bg: #fcfcfb; --panel: #f3f2ee; --line: #dddcd6; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #7a7973; --accent: #2a78d6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1a1a19; --panel: #232322; --line: #383835; --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8e8d85; --accent: #6da7ec; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 ui-sans-serif, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 40px 22px 80px; }
+nav { display: flex; gap: 18px; font-size: 14px; margin-bottom: 44px; }
+nav a { color: var(--ink-2); text-decoration: none; }
+nav a:first-child { color: var(--ink); font-weight: 600; margin-right: auto; }
+a { color: var(--accent); }
+h1 { font-size: clamp(28px, 4.6vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; }
+h2 { font-size: 22px; margin: 44px 0 8px; letter-spacing: -0.01em; }
+.meta { color: var(--ink-3); font: 13px ui-monospace, Menlo, monospace; }
+article .meta { margin: 0 0 16px; }
+.lede { color: var(--ink-2); font-size: 18px; margin: 0 0 30px; }
+code { font: .88em ui-monospace, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 18px 0; display: block; overflow-x: auto; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 18px 0; padding: 2px 16px; border-left: 3px solid var(--line); color: var(--ink-2); }
+.posts { list-style: none; padding: 0; margin: 0; }
+.posts li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.posts a { font-size: 20px; font-weight: 600; text-decoration: none; color: var(--ink); }
+.posts a:hover { color: var(--accent); }
+.posts p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
+figure.dia { margin: 26px 0 8px; overflow-x: auto; }
+figure.dia svg { width: 100%; min-width: 600px; height: auto; display: block; }
+.dia text { fill: var(--ink); font: 600 13px ui-sans-serif, -apple-system, sans-serif; }
+.dia text.s { fill: var(--ink-2); font-weight: 400; font-size: 12px; }
+.dia text.w { fill: #fff; font-weight: 600; font-size: 12px; }
+.dia .box { fill: var(--panel); stroke: var(--line); }
+.dia .model { stroke: #2a78d6; stroke-width: 2; }
+.dia .gate { stroke: #c4501f; stroke-width: 2; }
+.dia .ln { stroke: var(--ink-3); stroke-width: 1.5; fill: none; }
+.dia .dash { stroke-dasharray: 4 4; }
+.dia .head { fill: var(--ink-3); }
+footer { margin-top: 60px; color: var(--ink-3); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="https://denzil10.github.io/">Denzil Nelson</a><a href="https://denzil10.github.io/blog/">Writing</a><a href="https://denzil10.github.io/agent-fleet/">Agent fleet</a><a href="https://denzil10.github.io/blog/feed.xml">RSS</a></nav>
+<article><h1>Most AI repos merge under a quarter of drive-by PRs. Check the number before you send one.</h1><p class="meta">2026-12-14</p><p class="lede">Three PRs from my agents, none merged; one was closed in a sentence: &#x27;Please read issue descriptions.&#x27; So I counted every PR opened in 13 AI and eval repos over 30 days. Nine merged under a quarter of the drive-by PRs they got; three merged over half. The script is at the end.</p><p>The shortest review I got this month was one line on a closed pull request: "Issue author said they want to tackle this themselves. Closing this PR. Please read issue descriptions."</p>
+<p>The maintainer was right. The issue ended with the author asking which of three fixes the maintainers wanted, then: "I'm happy to send a PR for whichever you choose." My PR picked option three and arrived 48 minutes after the issue was filed. Two days after it was closed, the maintainers chose none of the three and deprecated the parameter instead, in a PR by the issue's author, merged on 7 December.</p>
+<p>That was one of three PRs my agents opened in late November. I run an open-source lane on a schedule: it finds a bug, reproduces it, writes the fix and a test, and opens the PR under my name. I set its rules. By today none of the three had merged. One was closed as above. One had a careful review from an outside reviewer sitting unanswered for 15 days, because the runner that should have answered it had been failing every hour since the day the review arrived. The third, an example for an eval framework, had no human reply in 19 days.</p>
+<p>I could have written better code and changed nothing. All three failed on the choice of what to send and where, before any code was read. So before the lane opens another PR, I wanted the number that decides most of it: of the PRs strangers send to a repo, how many get merged?</p>
+<h2>The number GitHub doesn't show you</h2>
+<p>Contributor guides tell you how to format a commit. They don't tell you that most outside PRs never get a reply, and GitHub's insights pages don't either. The data is in the API, though. Every PR has an author, an <code>authorAssociation</code>, a state, comments and reviews.</p>
+<p>My first scan, back in November, ranked repos by how fast their merged outside PRs merged. Fast median, good repo. That is survivorship bias with a stopwatch: it never looks at the PRs that didn't merge, and in a flooded repo those are almost all of them. One repo it called "open" turned out to have merged 3 of 228 drive-by PRs opened in a month.</p>
+<p>So the count I use now starts from every PR opened in a window, whatever happened to it:</p>
+<ul>
+<li>Window: PRs opened 31 October to 30 November 2026, read on 14 December, so each one had at least two weeks to get merged. Open PRs count as not merged.</li>
+<li>Drive-by: not the owner, not a member or collaborator, not a bot, and at most two PRs in the window. That last part is the one I got wrong first (below).</li>
+<li>Merge rate: drive-bys merged divided by drive-bys opened.</li>
+<li>First touch: the first comment or review from someone other than the author who is a maintainer or a past contributor.</li>
+</ul>
+<h2>What <code>authorAssociation</code> actually tells you</h2>
+<p>My first version counted "newcomers" by association: <code>NONE</code> or <code>FIRST_TIME_CONTRIBUTOR</code>. It reported that almost no newcomer had ever been merged anywhere. Zero of 120 in one repo, zero of 24 in another.</p>
+<p>The reason is that <code>authorAssociation</code> is today's value, not the value when the PR was opened. The moment a newcomer's PR merges, they become a <code>CONTRIBUTOR</code>, and every PR they ever opened says so. So "newcomers" filtered down to exactly the people who were never merged, and the rate came out zero by construction.</p>
+<p>It fails the other way too. Staff whose organization membership is private also show up as <code>CONTRIBUTOR</code>. In one repo, 148 of the 150 closed "outside" PRs had merged, which looked like the friendliest repo in the set until I looked at who the authors were. The fix is boring: decide who is a drive-by by how many PRs they opened in the window, and treat <code>CONTRIBUTOR</code> as a possible maintainer when counting who replied.</p>
+<h2>Thirteen repos, one month</h2>
+<figure class="dia"><svg viewBox="0 0 680 430" role="img" aria-label="Bar chart of drive-by PR merge rates for PRs opened 31 Oct to 30 Nov 2026. PyRIT 78 percent of 111, inspect_ai 61 percent of 85, opik 59 percent of 63, deepeval 26 percent of 105, promptfoo 24 percent of 115, simonw llm 18 percent of 60, garak 16 percent of 51, langfuse 12 percent of 65, litellm 5 percent of 171, smolagents 5 percent of 59, llama_index 1 percent of 228, MCP typescript-sdk 0 of 67, pydantic-ai 0 of 111.">
+<text class="head" x="0" y="18">Drive-by PRs merged, of those opened 31 Oct to 30 Nov 2026</text>
+<text class="s" x="200" y="50" text-anchor="end">microsoft/PyRIT</text><rect class="box model" x="210" y="38" width="296" height="18"/><text class="s" x="514" y="52">78% of 111</text>
+<text class="s" x="200" y="78" text-anchor="end">UKGovernmentBEIS/inspect_ai</text><rect class="box model" x="210" y="66" width="232" height="18"/><text class="s" x="450" y="80">61% of 85</text>
+<text class="s" x="200" y="106" text-anchor="end">comet-ml/opik</text><rect class="box model" x="210" y="94" width="224" height="18"/><text class="s" x="442" y="108">59% of 63</text>
+<text class="s" x="200" y="134" text-anchor="end">confident-ai/deepeval</text><rect class="box gate" x="210" y="122" width="99" height="18"/><text class="s" x="317" y="136">26% of 105</text>
+<text class="s" x="200" y="162" text-anchor="end">promptfoo/promptfoo</text><rect class="box gate" x="210" y="150" width="91" height="18"/><text class="s" x="309" y="164">24% of 115</text>
+<text class="s" x="200" y="190" text-anchor="end">simonw/llm</text><rect class="box gate" x="210" y="178" width="68" height="18"/><text class="s" x="286" y="192">18% of 60</text>
+<text class="s" x="200" y="218" text-anchor="end">NVIDIA/garak</text><rect class="box gate" x="210" y="206" width="61" height="18"/><text class="s" x="279" y="220">16% of 51</text>
+<text class="s" x="200" y="246" text-anchor="end">langfuse/langfuse</text><rect class="box gate" x="210" y="234" width="46" height="18"/><text class="s" x="264" y="248">12% of 65</text>
+<text class="s" x="200" y="274" text-anchor="end">BerriAI/litellm</text><rect class="box gate" x="210" y="262" width="19" height="18"/><text class="s" x="237" y="276">5% of 171</text>
+<text class="s" x="200" y="302" text-anchor="end">huggingface/smolagents</text><rect class="box gate" x="210" y="290" width="19" height="18"/><text class="s" x="237" y="304">5% of 59</text>
+<text class="s" x="200" y="330" text-anchor="end">run-llama/llama_index</text><rect class="box gate" x="210" y="318" width="4" height="18"/><text class="s" x="222" y="332">1% of 228</text>
+<text class="s" x="200" y="358" text-anchor="end">MCP typescript-sdk</text><text class="s" x="218" y="360">0 of 67</text>
+<text class="s" x="200" y="386" text-anchor="end">pydantic/pydantic-ai</text><text class="s" x="218" y="388">0 of 111</text>
+<line class="ln dash" x1="400" y1="30" x2="400" y2="396"/><text class="s" x="404" y="414">50%</text>
+</svg></figure>
+
+<p><em>Blue: over half merged. One bar per repo, 30 days of PRs, each given two weeks to land.</em></p>
+<table>
+<thead>
+<tr>
+<th>Repo</th>
+<th>Drive-bys opened</th>
+<th>Merged</th>
+<th>Still open</th>
+<th>Median hours to first touch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>microsoft/PyRIT</td>
+<td>111</td>
+<td>87</td>
+<td>4</td>
+<td>83</td>
+</tr>
+<tr>
+<td>UKGovernmentBEIS/inspect_ai</td>
+<td>85</td>
+<td>52</td>
+<td>15</td>
+<td>36</td>
+</tr>
+<tr>
+<td>comet-ml/opik</td>
+<td>63</td>
+<td>37</td>
+<td>17</td>
+<td>27</td>
+</tr>
+<tr>
+<td>confident-ai/deepeval</td>
+<td>105</td>
+<td>27</td>
+<td>68</td>
+<td>183</td>
+</tr>
+<tr>
+<td>promptfoo/promptfoo</td>
+<td>115</td>
+<td>28</td>
+<td>75</td>
+<td>430</td>
+</tr>
+<tr>
+<td>simonw/llm</td>
+<td>60</td>
+<td>11</td>
+<td>45</td>
+<td>57</td>
+</tr>
+<tr>
+<td>NVIDIA/garak</td>
+<td>51</td>
+<td>8</td>
+<td>39</td>
+<td>81</td>
+</tr>
+<tr>
+<td>langfuse/langfuse</td>
+<td>65</td>
+<td>8</td>
+<td>42</td>
+<td>48</td>
+</tr>
+<tr>
+<td>BerriAI/litellm</td>
+<td>171</td>
+<td>9</td>
+<td>134</td>
+<td>2</td>
+</tr>
+<tr>
+<td>huggingface/smolagents</td>
+<td>59</td>
+<td>3</td>
+<td>24</td>
+<td>185</td>
+</tr>
+<tr>
+<td>run-llama/llama_index</td>
+<td>228</td>
+<td>3</td>
+<td>171</td>
+<td>26</td>
+</tr>
+<tr>
+<td>modelcontextprotocol/typescript-sdk</td>
+<td>67</td>
+<td>0</td>
+<td>64</td>
+<td>74</td>
+</tr>
+<tr>
+<td>pydantic/pydantic-ai</td>
+<td>111</td>
+<td>0</td>
+<td>35</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p>Three things stood out.</p>
+<p>The volume. Every one of these repos got more than 50 drive-by PRs in a month, and the largest got 228. I'd guess a good share are written by agents like mine; I didn't try to measure that, and the API can't tell you. Read the low rates with that in mind. A maintainer who merges 1 in 100 of those is not hostile to outsiders. They are triaging a flood with the time they have, and most of the flood doesn't need merging.</p>
+<p>Fast and rare can be the same repo. litellm's median first touch is two hours, and it merged 9 of 171. A quick bot-assisted label or a "please sign the CLA" counts as a touch. Speed alone told me nothing, which is how my November scan went wrong.</p>
+<p>Two repos merged no drive-by PR at all. That reads to me as "the maintainers write the code here", which is a fine way to run a project and a clear signal to send issues, not PRs.</p>
+<p>Caveats, because the numbers are smaller than the table makes them look. It's one month. GitHub search returns at most 1,000 results, and three repos (litellm, langfuse, pydantic-ai) hit that cap, so their rows cover the first 1,000 PRs the search returned, not all of them. "Drive-by" by PR count is a heuristic: a regular contributor who sent only two PRs that month counts as a drive-by. And a merge rate says nothing about whether a particular issue wants an outside fix, which is the part my agent got wrong at PyRIT, a repo with the best rate in the table.</p>
+<h2>The rules my agent follows now</h2>
+<p>The lane opens a new PR only if all of these hold, and writes the evidence for each into its log:</p>
+<ol>
+<li>The repo merges drive-bys: at least half of the drive-by PRs opened in a recent month, and a first touch inside four days. Three of these thirteen pass today.</li>
+<li>A maintainer wants this fix from an outsider: a <code>good first issue</code> or <code>help wanted</code> label, a maintainer saying a PR is welcome, or a bug we hit ourselves with a test that fails on main. Never an issue whose author offered to fix it, one that asks the maintainers to choose a direction, or one with a linked PR.</li>
+<li>Small: under about 150 changed lines with a test. An unrequested example with a dataset is not small, however tidy.</li>
+<li>Paperwork before code: CLA signed, the repo's AI-disclosure rule followed exactly.</li>
+<li>Any review or comment from a person gets an answer within a day. That one needed no data. The unanswered review found a real bug in my fix (a <code>}}</code> closing two plain JSON objects consumed an escaped brace further out), and the answer, with that case as a test, went out today, 15 days late.</li>
+</ol>
+<p>Before any of this, two bug reports I filed against a smaller tool were fixed by its maintainer in their own commits, with no PR from me. A clear repro in an issue was what they could use, and it cost them less time than reviewing my code.</p>
+<p>If you send PRs to AI repos, or run an agent that does, run the script below on the repo first. If the rate is under a quarter, write the issue instead, with the repro.</p>
+<details><summary>pr_odds.py (Python 3.9+, needs the gh CLI signed in)</summary>
+
+
+<pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;Drive-by PR merge odds for a GitHub repo.
+
+  GH_TOKEN=$(gh auth token) python3 pr_odds.py &lt;owner/repo&gt; [...] [--days 30] [--settle 14]
+
+Counts every PR opened in a window that ended --settle days ago, whatever its state now, so PRs
+nobody looked at count against the repo. A drive-by is an outside author (not OWNER, MEMBER or
+COLLABORATOR, not a bot) with at most 2 PRs in the window. Prints the drive-by merge rate, the median
+hours to merge, and the median hours until someone other than the author who is a maintainer or a
+past contributor first comments or reviews. Needs the gh CLI, signed in.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import statistics
+import subprocess
+import sys
+
+OUTSIDE = {&quot;NONE&quot;, &quot;CONTRIBUTOR&quot;, &quot;FIRST_TIME_CONTRIBUTOR&quot;, &quot;FIRST_TIMER&quot;}
+# authorAssociation is today's value, not the one at PR time: a newcomer whose PR merged now reads
+# CONTRIBUTOR, and so does staff with private org membership. So a drive-by is decided by how many PRs
+# the author opened in the window, not by the label.
+DRIVE_BY = 2
+MAINTAINER = {&quot;OWNER&quot;, &quot;MEMBER&quot;, &quot;COLLABORATOR&quot;}
+
+QUERY = &quot;&quot;&quot;
+query($q: String!, $cursor: String) {
+  search(query: $q, type: ISSUE, first: 50, after: $cursor) {
+    pageInfo { hasNextPage endCursor }
+    nodes { ... on PullRequest {
+      number authorAssociation createdAt mergedAt closedAt state
+      author { login __typename }
+      comments(first: 30) { nodes { authorAssociation createdAt author { login __typename } } }
+      reviews(first: 30) { nodes { authorAssociation submittedAt author { login __typename } } }
+    } }
+  }
+}&quot;&quot;&quot;
+
+
+def gh_graphql(query: str, **variables: str) -&gt; dict:
+    args = [&quot;gh&quot;, &quot;api&quot;, &quot;graphql&quot;, &quot;-f&quot;, f&quot;query={query}&quot;]
+    for k, v in variables.items():
+        args += [&quot;-f&quot;, f&quot;{k}={v}&quot;]
+    out = subprocess.run(args, capture_output=True, text=True, check=True).stdout
+    return json.loads(out)[&quot;data&quot;]
+
+
+def fetch(repo: str, q: str, pages: int = 20) -&gt; list[dict]:
+    nodes: list[dict] = []
+    cursor = None
+    for _ in range(pages):
+        kw = {&quot;q&quot;: f&quot;repo:{repo} is:pr {q}&quot;}
+        if cursor:
+            kw[&quot;cursor&quot;] = cursor
+        s = gh_graphql(QUERY, **kw)[&quot;search&quot;]
+        nodes += [n for n in s[&quot;nodes&quot;] if n]
+        if not s[&quot;pageInfo&quot;][&quot;hasNextPage&quot;]:
+            break
+        cursor = s[&quot;pageInfo&quot;][&quot;endCursor&quot;]
+    return nodes
+
+
+def _t(s: str) -&gt; dt.datetime:
+    return dt.datetime.fromisoformat(s.replace(&quot;Z&quot;, &quot;+00:00&quot;))
+
+
+def is_outside(pr: dict) -&gt; bool:
+    a = pr.get(&quot;author&quot;) or {}
+    return pr[&quot;authorAssociation&quot;] in OUTSIDE and a.get(&quot;__typename&quot;) != &quot;Bot&quot; and not str(a.get(&quot;login&quot;, &quot;&quot;)).endswith(&quot;[bot]&quot;)
+
+
+def first_maintainer_touch(pr: dict) -&gt; dt.datetime | None:
+    &quot;&quot;&quot;First comment or review by someone other than the author who is a maintainer or a past
+    contributor (staff with private org membership show up as CONTRIBUTOR).&quot;&quot;&quot;
+    author = (pr.get(&quot;author&quot;) or {}).get(&quot;login&quot;)
+    def counts(x: dict) -&gt; bool:
+        who = x.get(&quot;author&quot;) or {}
+        return x[&quot;authorAssociation&quot;] in MAINTAINER | {&quot;CONTRIBUTOR&quot;} and who.get(&quot;__typename&quot;) != &quot;Bot&quot; and who.get(&quot;login&quot;) != author
+    times = [_t(c[&quot;createdAt&quot;]) for c in pr[&quot;comments&quot;][&quot;nodes&quot;] if counts(c)]
+    times += [_t(r[&quot;submittedAt&quot;]) for r in pr[&quot;reviews&quot;][&quot;nodes&quot;] if r.get(&quot;submittedAt&quot;) and counts(r)]
+    return min(times) if times else None
+
+
+def summarize(opened: list[dict]) -&gt; dict:
+    out = [p for p in opened if is_outside(p)]
+    per_author: dict[str, int] = {}
+    for p in out:
+        who = (p.get(&quot;author&quot;) or {}).get(&quot;login&quot;, &quot;&quot;)
+        per_author[who] = per_author.get(who, 0) + 1
+    drive = [p for p in out if per_author[(p.get(&quot;author&quot;) or {}).get(&quot;login&quot;, &quot;&quot;)] &lt;= DRIVE_BY]
+    merged = [p for p in drive if p.get(&quot;mergedAt&quot;)]
+    hours_to_merge = [(_t(p[&quot;mergedAt&quot;]) - _t(p[&quot;createdAt&quot;])).total_seconds() / 3600 for p in merged]
+    touches = [(first_maintainer_touch(p), _t(p[&quot;createdAt&quot;])) for p in drive]
+    hours_to_touch = [(t - c).total_seconds() / 3600 for t, c in touches if t]
+    return {
+        &quot;opened&quot;: len(opened),
+        &quot;outside_opened&quot;: len(out),
+        &quot;driveby_opened&quot;: len(drive),
+        &quot;driveby_merged&quot;: len(merged),
+        &quot;driveby_merge_rate&quot;: round(len(merged) / len(drive), 2) if drive else None,
+        &quot;driveby_still_open&quot;: sum(1 for p in drive if p.get(&quot;state&quot;) == &quot;OPEN&quot;),
+        &quot;median_h_to_merge&quot;: round(statistics.median(hours_to_merge)) if hours_to_merge else None,
+        &quot;median_h_to_maintainer&quot;: round(statistics.median(hours_to_touch)) if hours_to_touch else None,
+        &quot;driveby_never_touched&quot;: sum(1 for t, _ in touches if t is None),
+    }
+
+
+def main() -&gt; None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument(&quot;repos&quot;, nargs=&quot;+&quot;)
+    ap.add_argument(&quot;--days&quot;, type=int, default=60, help=&quot;window length&quot;)
+    ap.add_argument(&quot;--settle&quot;, type=int, default=14, help=&quot;days a PR gets before it counts as unmerged&quot;)
+    ap.add_argument(&quot;--json&quot;, action=&quot;store_true&quot;)
+    a = ap.parse_args()
+    if not os.environ.get(&quot;GH_TOKEN&quot;):
+        sys.exit(&quot;GH_TOKEN is not set (export GH_TOKEN=$(gh auth token))&quot;)
+    until = dt.date.today() - dt.timedelta(days=a.settle)
+    since = until - dt.timedelta(days=a.days)
+    for repo in a.repos:
+        prs = fetch(repo, f&quot;created:{since.isoformat()}..{until.isoformat()}&quot;)
+        s = summarize(prs)
+        capped = &quot; (search cap hit: shorten --days)&quot; if len(prs) &gt;= 1000 else &quot;&quot;
+        if a.json:
+            print(json.dumps({&quot;repo&quot;: repo, &quot;since&quot;: since.isoformat(), &quot;until&quot;: until.isoformat(), **s}))
+        else:
+            print(f&quot;{repo}: drive-bys {s['driveby_merged']}/{s['driveby_opened']} merged ({s['driveby_merge_rate']}), &quot;
+                  f&quot;{s['driveby_still_open']} still open, {s['driveby_never_touched']} never touched by a maintainer; &quot;
+                  f&quot;median {s['median_h_to_merge']} h to merge, {s['median_h_to_maintainer']} h to first maintainer touch{capped}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+
+
+</details>
+
+<hr />
+<p><em>Thanks for reading. Run it on a repo you contribute to and tell me what you get; I'd like to know whether a month is enough to judge a repo, or whether it swings. Follow on <a href="https://denzil10.github.io/blog/feed.xml">RSS</a> or <a href="https://x.com/denzilnelsonai">X @denzilnelsonai</a>.</em></p>
+<p>— <a href="https://denzil10.github.io/">Denzil Nelson</a></p></article>
+<footer><a href="https://denzil10.github.io/">Denzil Nelson</a>, AI engineer. I build unattended agent systems and write up what breaks.</footer>
+</main>
+</body>
+</html>
