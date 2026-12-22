@@ -183,6 +183,7 @@ footer { margin-top: 60px; color: var(--ink-3); font-size: 13px; }
 <li>Don't take my table for your setup. Run the probe below on your version of Claude Code. It needs nothing but the CLI, and each route is one short headless session on your plan (I ran it on Haiku to keep it cheap).</li>
 </ul>
 <p>My October note says the rule held, and nothing in it says which of these routes was tried. The probe exists so the next check doesn't depend on what I remembered to try.</p>
+<p><em>Update, 23 December 2026: this script can report a "blocked" that the rule didn't earn. It counts any tool call that comes back without the marker, so if <code>node</code> isn't installed, that route reads as blocked. A session that fails before calling a tool, on a rate limit for example, reads as "declined". And without <code>--sandbox</code> it also runs <code>python-unsandboxed</code>, which then is just <code>python</code> again and leaks, so you'll count 5 of 13 where I wrote 4 of 12. Before you trust a "blocked", delete the deny rule and check that the same route reads the file. I reran all three setups that way today, on 2.1.355 with the last few sandbox sessions on 2.1.356, and the same routes leaked.</em></p>
 <details><summary>deny_probe.py (Python 3.9+, needs Claude Code signed in)</summary>
 
 
