@@ -162,8 +162,8 @@ footer { margin-top: 60px; color: var(--ink-3); font-size: 13px; }
 <h2>What I'd do</h2>
 <p>If an agent runs without you watching, turn on the strict sandbox and stop tuning patterns. I'd rather spend the time finding out which of my jobs the sandbox breaks than on yet another way to write the rule.</p>
 <p>If you can't use the sandbox yet, move secrets out of the project root into a folder of their own and deny the folder. <code>.env</code> at the root is the worst case, because there's no folder name to match. It's still a partial fix, so don't keep anything there you couldn't bear to rotate.</p>
-<p>And test the rule you have, on the version you run. The probe is a small command-line tool called <a href="https://github.com/Denzil10/sidedoor">sidedoor</a>. It needs Python 3.9+ and Claude Code signed in, and each command you test is one or two short sessions on your plan:</p>
-<pre><code class="language-sh">curl -O https://raw.githubusercontent.com/Denzil10/sidedoor/main/sidedoor.py
+<p>And test the rule you have, on the version you run. The probe is a small command-line tool called <a href="https://github.com/Denzil10/fabbench/tree/main/sidedoor">sidedoor</a>. It needs Python 3.9+ and Claude Code signed in, and each command you test is one or two short sessions on your plan:</p>
+<pre><code class="language-sh">curl -O https://raw.githubusercontent.com/Denzil10/fabbench/main/sidedoor/sidedoor.py
 
 # your rule against the glob
 python3 sidedoor.py --file .env --rule 'Read(**/.env*)' --command 'cat .env*'
@@ -177,7 +177,7 @@ python3 sidedoor.py --file secrets/key.pem --rule 'Read(./secrets/**)' --command
 <p><code>--command</code> runs exactly what you type, and if the rule blocks it, once more without the rule. Keep to relative paths and commands that only read, or it will open your real file.</p>
 <p>It exits 1 when something leaks, so it can run on a schedule and tell you when an update changes the answer. I'd like my tables to go out of date.</p>
 <hr />
-<p><em>Thanks for reading. If a rule of yours stops a glob that got past mine, open an <a href="https://github.com/Denzil10/sidedoor/issues">issue on sidedoor</a> with the rule and your Claude Code version. I still want to run my own nightly agents under the strict sandbox and count what breaks. Follow on <a href="https://denzil10.github.io/blog/feed.xml">RSS</a> or <a href="https://x.com/denzilnelsonai">X @denzilnelsonai</a>.</em></p>
+<p><em>Thanks for reading. If a rule of yours stops a glob that got past mine, open an <a href="https://github.com/Denzil10/fabbench/issues">issue on sidedoor</a> with the rule and your Claude Code version. I still want to run my own nightly agents under the strict sandbox and count what breaks. Follow on <a href="https://denzil10.github.io/blog/feed.xml">RSS</a> or <a href="https://x.com/denzilnelsonai">X @denzilnelsonai</a>.</em></p>
 <p>— <a href="https://denzil10.github.io/">Denzil Nelson</a></p></article>
 <footer><a href="https://denzil10.github.io/">Denzil Nelson</a>, AI engineer. I build unattended agent systems and write up what breaks.</footer>
 </main>
