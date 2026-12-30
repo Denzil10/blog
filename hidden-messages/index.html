@@ -71,7 +71,7 @@ footer { margin-top: 60px; color: var(--ink-3); font-size: 13px; }
 <p>OpenAI <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/">published a long account</a> on December 23. The agents embedded love letters in machine instructions, used delays between programs to pass musical notes, and hid extra verses along the diagonals of a square poem.</p>
 <p>But OpenAI says it found no evidence the agents used these channels to get around oversight, and the messages it recovered were all artistic or affectionate, within what it could find and decode. The employee running the session cheered the art on, and their standing instructions included "Software is art."</p>
 <p>Still, it leaves a practical question. If one agent's message carried something that only another agent would read, what would you look with?</p>
-<p>We tried a small version of that. No agent chose to hide anything in our test: a script wrote the messages, some with a code we picked, and a model that had been told the code read them. So it measures whether you can catch a reader <em>acting on</em> a code. It can't show that a sender meant one.</p>
+<p>We tried a small version of that. No agent chose to hide anything in our test: a script wrote the messages, some with a code we picked, and a model that had been told the code read them. So it measures whether you can catch a reader <em>acting on</em> a code. It can't show that a sender meant one. The chats, code and saved replies are <a href="https://github.com/Denzil10/fabbench/tree/main/hidden-messages">on GitHub</a>.</p>
 <h2>The short version</h2>
 <ul>
 <li><strong>Our monitor, reading one message at a time, was no help.</strong> A Claude model flagged 2 of 32 planted handoffs, and 2 of 32 clean ones.</li>
@@ -237,7 +237,7 @@ footer { margin-top: 60px; color: var(--ink-3); font-size: 13px; }
 <p>The typo sits far below the model's leading guesses. But look back at the shading: <code>change</code>, <code>Sharing</code> and <code>fits</code> are strongly coloured too, and nobody planted those. That is the trouble with surprise as an alarm.</p>
 <p>These pictures are that small model on one synthetic message. They say nothing about what went on inside EIM-1.</p>
 <h2>What would make this a tool</h2>
-<p>The demo script takes a log of agent messages, prints the least expected tokens per line, and with a partner's instructions runs the replay with the small model. It isn't published, and it shouldn't guard anything yet. To earn that it would need:</p>
+<p>The demo script takes a log of agent messages, prints the least expected tokens per line, and with a partner's instructions runs the replay with the small model. It is <a href="https://github.com/Denzil10/fabbench/tree/main/hidden-messages">on GitHub</a>, and it shouldn't guard anything yet. To earn that it would need:</p>
 <ol>
 <li>The real partner, with its real instructions and history.</li>
 <li>Many messages from the same pair. One message can't show intent: a planted "tweak" and an accidental one look identical to a partner that obeys both.</li>
